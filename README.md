@@ -1,4 +1,4 @@
- Practice Shop Automation
+ Practice Shop Automation 
 
 --About the Project--
 Practice Shop Automation is a Java-based test automation project that tests a small online shop website through the browser. The shop is a single HTML page with a login, product quantity buttons, a cart and a checkout form, built for practising Selenium. This project demonstrates the practical use of Selenium WebDriver, TestNG and Maven to automate a complete user journey.
@@ -41,3 +41,6 @@ Practice Shop Automation is a Java-based test automation project that tests a sm
 
 ** Purpose
 This project was developed as part of my learning journey in test automation to strengthen my understanding of Selenium WebDriver, TestNG, locators, assertions, data-driven testing and test reporting.
+
+Author:
+Nuzhat Shaikh
