@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Practice Shop</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6f8;
+      color: #1c2b33;
+    }
+
+    header {
+      background: #1c2b33;
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      margin: 0;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+
+    .panel {
+      background: #ffffff;
+      border: 1px solid #cfd9de;
+      border-radius: 6px;
+      padding: 24px;
+    }
+
+    label {
+      display: block;
+      margin: 14px 0 4px;
+      font-weight: bold;
+    }
+
+    input[type=text],
+    input[type=password],
+    select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cfd9de;
+      border-radius: 4px;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #1f6f8b;
+      color: #ffffff;
+      border: 0;
+      border-radius: 4px;
+      padding: 10px 18px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: #b8c4ca;
+      cursor: not-allowed;
+    }
+
+    .error {
+      color: #b3261e;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+
+    .products {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .product {
+      border: 1px solid #cfd9de;
+      border-radius: 6px;
+      padding: 16px;
+      background: #ffffff;
+      width: 200px;
+    }
+
+    .stepper button {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      font-size: 1.3rem;
+    }
+
+    .qty {
+      display: inline-block;
+      min-width: 40px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .badge {
+      background: #f2b705;
+      color: #1c2b33;
+      border-radius: 10px;
+      padding: 0 8px;
+      font-weight: bold;
+    }
+
+    .small {
+      padding: 2px 10px;
+      font-size: 0.85rem;
+      margin-left: 10px;
+      background: #b3261e;
+    }
+
+    .row {
+      margin: 6px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Practice Shop</h1>
+
+    <div id="top-nav" style="display: none;">
+      <button id="cart-link" onclick="openCart()">
+        Cart <span id="cart-count" class="badge">0</span>
+      </button>
+      <button id="logout" onclick="logout()">Log out</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- PAGE 1: LOGIN -->
+    <div id="login-page" class="panel">
+      <h2>Log in</h2>
+      <p>Test user: <b>student</b> / <b>test123</b></p>
+
+      <label>Username</label>
+      <input type="text" id="username">
+
+      <label>Password</label>
+      <input type="password" id="password">
+
+      <p><button id="login-button" onclick="doLogin()">Log in</button></p>
+      <div id="login-error" class="error"></div>
+    </div>
+
+    <!-- PAGE 2: PRODUCTS -->
+    <div id="shop-page" style="display: none;">
+      <h2>Products</h2>
+
+      <div class="products">
+
+        <div class="product">
+          <h3>Java Book</h3>
+          <p><b>₹100</b></p>
+          <div class="stepper">
+            <button id="remove-book" onclick="changeQty('book', -1)">−</button>
+            <span id="qty-book" class="qty">0</span>
+            <button id="add-book" onclick="changeQty('book', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="product">
+          <h3>Laptop Bag</h3>
+          <p><b>₹250</b></p>
+          <div class="stepper">
+            <button id="remove-bag" onclick="changeQty('bag', -1)">−</button>
+            <span id="qty-bag" class="qty">0</span>
+            <button id="add-bag" onclick="changeQty('bag', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="product">
+          <h3>Coffee Mug</h3>
+          <p><b>₹80</b></p>
+          <div class="stepper">
+            <button id="remove-mug" onclick="changeQty('mug', -1)">−</button>
+            <span id="qty-mug" class="qty">0</span>
+            <button id="add-mug" onclick="changeQty('mug', 1)">+</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PAGE 3: CHECKOUT -->
+    <div id="checkout-page" class="panel" style="display: none;">
+      <h2>Checkout</h2>
+
+      <p id="cart-empty">Your cart is empty</p>
+
+      <div id="row-book" class="row" style="display: none;">
+        <span id="text-book"></span>
+        <button id="remove-item-book" class="small" onclick="removeLine('book')">Remove</button>
+      </div>
+
+      <div id="row-bag" class="row" style="display: none;">
+        <span id="text-bag"></span>
+        <button id="remove-item-bag" class="small" onclick="removeLine('bag')">Remove</button>
+      </div>
+
+      <div id="row-mug" class="row" style="display: none;">
+        <span id="text-mug"></span>
+        <button id="remove-item-mug" class="small" onclick="removeLine('mug')">Remove</button>
+      </div>
+
+      <p><b>Total: ₹<span id="cart-total">0</span></b></p>
+
+      <label>First name</label>
+      <input type="text" id="first-name">
+
+      <label>Last name</label>
+      <input type="text" id="last-name">
+
+      <label>Email</label>
+      <input type="text" id="email">
+
+      <label>State</label>
+      <select id="state">
+        <option value="">Select a state</option>
+        <option value="Maharashtra">Maharashtra</option>
+        <option value="Gujarat">Gujarat</option>
+        <option value="Karnataka">Karnataka</option>
+        <option value="Tamil Nadu">Tamil Nadu</option>
+        <option value="Delhi">Delhi</option>
+      </select>
+
+      <label>Delivery</label>
+      <input type="radio" name="delivery" id="delivery-standard" value="Standard" checked> Standard
+      <input type="radio" name="delivery" id="delivery-express" value="Express"> Express
+
+      <p><input type="checkbox" id="terms"> I accept the terms and conditions</p>
+
+      <button id="place-order" onclick="placeOrder()">Place order</button>
+      <button id="back-to-shop" onclick="showPage('shop-page')">Continue shopping</button>
+      <div id="form-error" class="error"></div>
+    </div>
+
+    <!-- PAGE 4: CONFIRMATION -->
+    <div id="success-page" class="panel" style="display: none;">
+      <h2 id="confirmation-title">Order placed successfully</h2>
+      <p id="confirmation-details"></p>
+      <p>Order number: <b id="order-id">ORD1001</b></p>
+      <button id="new-order" onclick="newOrder()">Start a new order</button>
+    </div>
+
+  </main>
+
+  <script>
+    // ============================================
+    // PART 1: Small helper functions
+    // (each one does a single simple job)
+    // ============================================
+
+    // read the text typed in a box
+    function getValue(id) {
+      return document.getElementById(id).value;
+    }
+
+    // change the text typed in a box
+    function setValue(id, text) {
+      document.getElementById(id).value = text;
+    }
+
+    // change the text shown on the page
+    function setText(id, text) {
+      document.getElementById(id).textContent = text;
+    }
+
+    function showElement(id) {
+      document.getElementById(id).style.display = "block";
+    }
+
+    function hideElement(id) {
+      document.getElementById(id).style.display = "none";
+    }
+
+
+    // ============================================
+    // PART 2: Pages
+    // ============================================
+
+    // show one page and hide the other three
+    function showPage(pageName) {
+      hideElement("login-page");
+      hideElement("shop-page");
+      hideElement("checkout-page");
+      hideElement("success-page");
+      showElement(pageName);
+
+      // the Cart and Log out buttons are hidden on the login page
+      if (pageName == "login-page") {
+        hideElement("top-nav");
+      } else {
+        showElement("top-nav");
+      }
+    }
+
+    function openCart() {
+      setText("form-error", "");
+      showPage("checkout-page");
+    }
+
+
+    // ============================================
+    // PART 3: Cart
+    // The quantity of each product is stored in
+    // its own <span id="qty-..."> on the page.
+    // ============================================
+
+    function getQty(name) {
+      return Number(document.getElementById("qty-" + name).textContent);
+    }
+
+    function countItems() {
+      return getQty("book") + getQty("bag") + getQty("mug");
+    }
+
+    // used by the + and - buttons (amount is 1 or -1)
+    function changeQty(name, amount) {
+      setText("qty-" + name, getQty(name) + amount);
+      updateCart();
+    }
+
+    // used by the Remove button on the checkout page
+    function removeLine(name) {
+      setText("qty-" + name, 0);
+      updateCart();
+    }
+
+    // updates the checkout line and the - button of ONE product
+    // and gives back the money for that product
+    function updateProduct(name, label, price) {
+      var qty = getQty(name);
+
+      setText("text-" + name, label + " × " + qty + " - ₹" + qty * price);
+      document.getElementById("remove-" + name).disabled = (qty == 0);
+
+      if (qty > 0) {
+        showElement("row-" + name);
+      } else {
+        hideElement("row-" + name);
+      }
+
+      return qty * price;
+    }
+
+    // refreshes the whole cart (counter, total, checkout lines)
+    function updateCart() {
+      var money = updateProduct("book", "Java Book", 100)
+                + updateProduct("bag", "Laptop Bag", 250)
+                + updateProduct("mug", "Coffee Mug", 80);
+      var items = countItems();
+
+      setText("cart-count", items);
+      setText("cart-total", money);
+
+      if (items == 0) {
+        showElement("cart-empty");
+      } else {
+        hideElement("cart-empty");
+      }
+    }
+
+    function clearCart() {
+      setText("qty-book", 0);
+      setText("qty-bag", 0);
+      setText("qty-mug", 0);
+      updateCart();
+    }
+
+
+    // ============================================
+    // PART 4: Login and logout
+    // ============================================
+
+    function doLogin() {
+      var user = getValue("username");
+      var pass = getValue("password");
+
+      if (user == "" || pass == "") {
+        setText("login-error", "Username and password are required");
+      } else if (user == "student" && pass == "test123") {
+        setText("login-error", "");
+        showPage("shop-page");
+      } else {
+        setText("login-error", "Invalid username or password");
+      }
+    }
+
+    function logout() {
+      clearCart();
+      setValue("username", "");
+      setValue("password", "");
+      showPage("login-page");
+    }
+
+
+    // ============================================
+    // PART 5: Checkout
+    // ============================================
+
+    function placeOrder() {
+      var first = getValue("first-name");
+      var last = getValue("last-name");
+      var email = getValue("email");
+      var state = getValue("state");
+      var termsTicked = document.getElementById("terms").checked;
+
+      if (countItems() == 0) {
+        setText("form-error", "Your cart is empty");
+      } else if (first == "" || last == "" || email == "" || state == "") {
+        setText("form-error", "Please fill all mandatory fields");
+      } else if (!email.includes("@") || !email.includes(".")) {
+        setText("form-error", "Please enter a valid email address");
+      } else if (!termsTicked) {
+        setText("form-error", "Please accept the terms and conditions");
+      } else {
+        setText("form-error", "");
+        setText("confirmation-details",
+                "Thank you, " + first + " " + last +
+                ". Your order will be delivered to " + state + ".");
+        clearCart();
+        showPage("success-page");
+      }
+    }
+
+    function newOrder() {
+      setValue("first-name", "");
+      setValue("last-name", "");
+      setValue("email", "");
+      setValue("state", "");
+      document.getElementById("terms").checked = false;
+      showPage("shop-page");
+    }
+
+
+    // Run once when the page opens (sets the starting numbers)
+    updateCart();
+  </script>
+
+</body>
+</html>
